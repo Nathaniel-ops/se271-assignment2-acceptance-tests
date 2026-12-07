@@ -12,6 +12,8 @@
     <properties>
         <maven.compiler.release>11</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- adapter used by the tests: Proxy (stub) or Real; override with -Dbridge=Real -->
+        <bridge>Proxy</bridge>
     </properties>
 
     <dependencies>
@@ -30,9 +32,11 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
                 <configuration>
-                    <!-- forwards -Dbridge.real=... from the mvn command line to the tests -->
+                    <includes>
+                        <include>**/AllTests.java</include>
+                    </includes>
                     <systemPropertyVariables>
-                        <bridge.real>${bridge.real}</bridge.real>
+                        <bridge>${bridge}</bridge>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

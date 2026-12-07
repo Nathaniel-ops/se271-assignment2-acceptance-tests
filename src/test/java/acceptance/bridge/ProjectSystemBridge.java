@@ -3,14 +3,19 @@ package acceptance.bridge;
 import java.util.List;
 
 /**
- * Interface Bridge (method 3): the business operations and the information the
- * acceptance tests need from the final-projects system. The tests talk only to this
- * interface; they know nothing about how the system is built or how it is reached
- * (UI, HTTP, database...). An implementing object is handed to the tests by {@link Driver}.
+ * Option 3 (Interface Bridge): the contract of story-level actions the acceptance tests need
+ * from the final-projects system. Tests depend on these actions, not on how they are carried out.
+ * Two adapters implement it: {@link RealBridge} (calls the real application) and
+ * {@link ProxyBridge} (fixed answers, used until the application exists).
  */
 public interface ProjectSystemBridge {
 
-    // ---------- preparing the system state (preconditions) ----------
+    // ---------- known system state ----------
+
+    /** Returns the system to a known, empty starting state (no students, advisors or projects). */
+    void reset();
+
+    // ---------- seeding preconditions ----------
 
     /** Registers a third-year student in the system. Returns true if the student now exists. */
     boolean addThirdYearStudent(String studentId, String firstName, String lastName);

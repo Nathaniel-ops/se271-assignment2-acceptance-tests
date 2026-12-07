@@ -14,7 +14,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /** User story 2 - registering to a project. */
-public class RegisterToProjectTest extends AcceptanceTestBase {
+public class RegisterToProjectTest extends ProjectSystemTest {
 
     private static final String STUDENT_A = "111111118";
     private static final String STUDENT_B = "222222226";
@@ -25,24 +25,27 @@ public class RegisterToProjectTest extends AcceptanceTestBase {
 
     private String approvedProjectCode;
 
-    /** Precondition: three third-year students, an advisor, and an approved project the advisor agreed to advise. */
+    /**
+     * Seeds the preconditions after the parent's setUp() has reset the system:
+     * three third-year students, an advisor, and an approved project the advisor agreed to advise.
+     */
     @Before
-    public void prepareApprovedProjectWithAgreeingAdvisor() {
-        assertTrue(bridge.addThirdYearStudent(STUDENT_A, "Dana", "Mizrahi"));
-        assertTrue(bridge.addThirdYearStudent(STUDENT_B, "Yossi", "Peretz"));
-        assertTrue(bridge.addThirdYearStudent(STUDENT_C, "Maya", "Katz"));
-        assertTrue(bridge.addAdvisor(ADVISOR_USER, ADVISOR_PASS, ADVISOR_NAME));
+    public void seedApprovedProjectWithAgreeingAdvisor() {
+        assertTrue("setup: student A", addThirdYearStudent(STUDENT_A, "Dana", "Mizrahi"));
+        assertTrue("setup: student B", addThirdYearStudent(STUDENT_B, "Yossi", "Peretz"));
+        assertTrue("setup: student C", addThirdYearStudent(STUDENT_C, "Maya", "Katz"));
+        assertTrue("setup: advisor", addAdvisor(ADVISOR_USER, ADVISOR_PASS, ADVISOR_NAME));
 
-        approvedProjectCode = bridge.addProject(validProposal());
-        assertNotNull(approvedProjectCode);
-        assertTrue(bridge.approveProject(approvedProjectCode));
-        assertTrue(bridge.markProjectForAdvising(ADVISOR_USER, ADVISOR_PASS, approvedProjectCode));
+        approvedProjectCode = addProject(validProposal());
+        assertNotNull("setup: project proposed", approvedProjectCode);
+        assertTrue("setup: project approved", approveProject(approvedProjectCode));
+        assertTrue("setup: advisor agreed", markProjectForAdvising(ADVISOR_USER, ADVISOR_PASS, approvedProjectCode));
     }
 
     /** AT2.1 - a pair of free third-year students registers with an agreeing advisor: success and an access code. */
     @Test
     public void register_pairWithAgreeingAdvisor_succeedsWithAccessCode() {
-        RegistrationResult result = bridge.registerToProject(
+        RegistrationResult result = registerToProject(
                 STUDENT_A, approvedProjectCode, Arrays.asList(STUDENT_A, STUDENT_B), ADVISOR_NAME);
 
         assertTrue("registration should succeed, got " + result, result.isSuccess());
@@ -53,11 +56,11 @@ public class RegisterToProjectTest extends AcceptanceTestBase {
     /** AT2.2 - the project already has two students: a third student is refused and told the project is full. */
     @Test
     public void register_projectAlreadyHasTwoStudents_failsWithProjectFull() {
-        RegistrationResult first = bridge.registerToProject(
+        RegistrationResult first = registerToProject(
                 STUDENT_A, approvedProjectCode, Arrays.asList(STUDENT_A, STUDENT_B), ADVISOR_NAME);
         assertTrue("precondition: the first pair is registered", first.isSuccess());
 
-        RegistrationResult result = bridge.registerToProject(
+        RegistrationResult result = registerToProject(
                 STUDENT_C, approvedProjectCode, Collections.singletonList(STUDENT_C), ADVISOR_NAME);
 
         assertFalse("a third student must not be registered, got " + result, result.isSuccess());

@@ -1,14 +1,21 @@
 # SE 271 – Assignment 2: Acceptance Tests for the Final-Projects System
 
-Acceptance tests (JUnit 4) written **before** the system exists, connected to it through an
-**Interface Bridge** (method 3). Until the real system is written, a proxy bridge acts as a stub
-with fixed answers.
+Acceptance tests (JUnit 4) written **before** the system exists. They are connected to the system
+through an **Interface Bridge** (Option 3 from the lecture):
+
+```
+AddProjectTest, RegisterToProjectTest  --extends-->  ProjectSystemTest  --delegates to-->  ProjectSystemBridge (interface)
+                                                    (setTestInterface)                      ^             ^
+                                                                                       RealBridge     ProxyBridge
+                                                                                  (real application) (stub, fixed answers)
+```
 
 ## Structure
 ```
-src/test/java/acceptance/bridge/   ProjectSystemBridge (interface), ProxyBridge (stub/proxy), Driver,
+src/test/java/acceptance/bridge/   ProjectSystemBridge (interface), RealBridge, ProxyBridge,
                                    data types: ProjectProposal, ProjectStatus, RegistrationResult, FailureReason
-src/test/java/acceptance/tests/    AddProjectTest (story 1), RegisterToProjectTest (story 2)
+src/test/java/acceptance/tests/    ProjectSystemTest (shared parent: adapter selection, reset, delegating actions)
+                                   AddProjectTest (story 1), RegisterToProjectTest (story 2), AllTests (suite)
 lib/                               junit-4.12.jar, hamcrest-core-1.3.jar
 ```
 
@@ -26,18 +33,18 @@ Linux / macOS / Git Bash:
 ```
 Or with Maven: `mvn test`
 
-## Expected result with the stub
+## Expected result with the Proxy adapter (default)
 `Tests run: 4, Failures: 2`. The stub always answers "success", so the two tests that expect a
 rejection (missing project name, project already full) fail. This is expected: running against the
 stub only checks the tests and the connection, not a system that has not been written yet.
 
-## Running against the real system
-Put the real bridge class (implements `ProjectSystemBridge`) and the system on the classpath and pass
-its name - the test code does not change:
+## Choosing the adapter
+The adapter is selected by run configuration, not by changing the tests:
 ```powershell
-.\run-tests.ps1 -RealBridge com.college.projects.RealBridge
+.\run-tests.ps1 -Bridge Real
 ```
 ```sh
-mvn test -Dbridge.real=com.college.projects.RealBridge
+./run-tests.sh Real
+mvn test -Dbridge=Real
 ```
-(Environment variable `BRIDGE_REAL` works as well.)
+Until the application exists, `RealBridge` throws `UnsupportedOperationException("system not yet available")`.
